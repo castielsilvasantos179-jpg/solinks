@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encurtador de URLs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-create {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-create:active {
+            transform: translateY(0);
+        }
+
+        .btn-create:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .links-section h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .links-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .link-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .link-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .link-info {
+            flex: 1;
+        }
+
+        .link-name {
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .link-original {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .link-short {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .link-clicks {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 14px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .btn-copy {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #5568d3;
+        }
+
+        .btn-edit {
+            background: #f0ad4e;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #ec971f;
+        }
+
+        .btn-delete {
+            background: #d9534f;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c9302c;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .modal-footer button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-cancel:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            background: #28a745;
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .link-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .link-actions {
+                width: 100%;
+                margin-left: 0;
+                margin-top: 15px;
+            }
+
+            .link-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 Encurtador de URLs</h1>
+            <p class="subtitle">Crie links curtos e compartilháveis</p>
+        </header>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="urlInput">URL Original</label>
+                <input 
+                    type="text" 
+                    id="urlInput" 
+                    placeholder="https://exemplo.com/pagina-muito-longa"
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="nameInput">Nome do Link (opcional)</label>
+                <input 
+                    type="text" 
+                    id="nameInput" 
+                    placeholder="Ex: Meu Site"
+                    autocomplete="off"
+                >
+            </div>
+
+            <button class="btn-create" id="btnCriar" onclick="criarLink()">+ Criar Link Encurtado</button>
+        </div>
+
+        <div class="links-section">
+            <h2>Meus Links</h2>
+            <div id="linksContainer" class="links-container">
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>Carregando links...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edição -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Editar Link</div>
+            
+            <div class="form-group">
+                <label for="editName">Nome do Link</label>
+                <input type="text" id="editName" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="editUrl">URL Original</label>
+                <input type="text" id="editUrl" autocomplete="off">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-save" onclick="salvarEdicao()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let links = [];
+        let editandoId = null;
+
+        // Carregar links do servidor
+        async function carregarLinks() {
+            try {
+                const response = await fetch('/api/links');
+                if (!response.ok) throw new Error('Erro ao carregar');
+                links = await response.json();
+                renderizarLinks();
+            } catch (erro) {
+                console.error('Erro:', erro);
+                mostrarToast('Erro ao carregar links', 'error');
+            }
+        }
+
+        // Criar novo link
+        async function criarLink() {
+            const url = document.getElementById('urlInput').value.trim();
+            const nome = document.getElementById('nameInput').value.trim();
+            const btn = document.getElementById('btnCriar');
+
+            if (!url) {
+                mostrarToast('Por favor, insira uma URL', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div>';
+
+            try {
+                const response = await fetch('/api/links', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ urlOriginal: url, nome })
+                });
+
+                if (!response.ok) throw new Error('Erro ao criar');
+
+                document.getElementById('urlInput').value = '';
+                document.getElementById('nameInput').value = '';
+                
+                await carregarLinks();
+                mostrarToast('Link criado com sucesso!', 'success');
+            } catch (erro) {
+                console.error('Erro:', erro);
+                mostrarToast('Erro ao criar link', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '+ Criar Link Encurtado';
+            }
+        }
+
+        // Renderizar lista de links
+        function renderizarLinks() {
+            const container = document.getElementById('linksContainer');
+
+            if (links.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>Nenhum link criado ainda</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = links.map(link => `
+                <div class="link-card">
+                    <div class="link-info">
+                        <div class="link-name">${link.nome}</div>
+                        <div class="link-original">🔗 ${link.urlOriginal}</div>
+                        <div class="link-short">Encurtado: ${window.location.origin}/${link.codigo}</div>
+                        <div class="link-clicks">👁️ ${link.cliques} cliques</div>
+                    </div>
+                    <div class="link-actions">
+                        <button class="btn-small btn-copy" onclick="copiarLink('${link.codigo}')">Copiar</button>
+                        <button class="btn-small btn-edit" onclick="abrirEdicao('${link._id}', '${link.nome}', '${link.urlOriginal}')">Editar</button>
+                        <button class="btn-small btn-delete" onclick="deletarLink('${link._id}')">Deletar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Copiar link para clipboard
+        function copiarLink(codigo) {
+            const url = `${window.location.origin}/${codigo}`;
+            navigator.clipboard.writeText(url).then(() => {
+                mostrarToast('Link copiado!', 'success');
+            }).catch(() => {
+                mostrarToast('Erro ao copiar', 'error');
+            });
+        }
+
+        // Abrir modal de edição
+        function abrirEdicao(id, nome, url) {
+            editandoId = id;
+            document.getElementById('editName').value = nome;
+            document.getElementById('editUrl').value = url;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // Fechar modal
+        function fecharModal() {
+            editandoId = null;
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        // Salvar edição
+        async function salvarEdicao() {
+            const nome = document.getElementById('editName').value.trim();
+            const url = document.getElementById('editUrl').value.trim();
+
+            if (!url) {
+                mostrarToast('URL não pode estar vazia', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/links/${editandoId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, urlOriginal: url })
+                });
+
+                if (!response.ok) throw new Error('Erro ao editar');
+
+                await carregarLinks();
+                fecharModal();
+                mostrarToast('Link atualizado!', 'success');
+            } catch (erro) {
+                console.error('Erro:', erro);
+                mostrarToast('Erro ao atualizar link', 'error');
+            }
+        }
+
+        // Deletar link
+        async function deletarLink(id) {
+            if (!confirm('Tem certeza que deseja deletar este link?')) return;
+
+            try {
+                const response = await fetch(`/api/links/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) throw new Error('Erro ao deletar');
+
+                await carregarLinks();
+                mostrarToast('Link deletado', 'success');
+            } catch (erro) {
+                console.error('Erro:', erro);
+                mostrarToast('Erro ao deletar link', 'error');
+            }
+        }
+
+        // Mostrar notificação
+        function mostrarToast(mensagem, tipo = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            toast.textContent = mensagem;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target.id === 'editModal') {
+                fecharModal();
+            }
+        });
+
+        // Permitir Enter para criar link
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') criarLink();
+        });
+
+        // Inicializar
+        carregarLinks();
+    </script>
+</body>
+</html>
